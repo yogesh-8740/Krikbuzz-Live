@@ -40,6 +40,9 @@ class PubSubService {
     } catch (err) {
       console.warn('[PubSub] Redis unavailable, falling back to in-memory:', err.message);
       this.useRedis = false;
+      if (this.pub) this.pub.disconnect();
+if (this.sub) this.sub.disconnect();
+
       this.pub = null;
       this.sub = null;
     }
