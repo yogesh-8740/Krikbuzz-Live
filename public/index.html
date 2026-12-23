@@ -71,6 +71,30 @@
 
     <!-- Panel 1: Live Ball-by-Ball Feed & Mini Scorecard -->
     <section id="panel-feed" class="tab-panel active" role="tabpanel" aria-labelledby="tab-feed">
+      <details id="full-scorecard-card" class="subcard scorecard-details" open>
+        <summary class="subcard-head scorecard-summary">
+          <h2>Full Scorecard</h2>
+          <span id="sc-innings-label" class="muted">Live</span>
+        </summary>
+        <div class="table-wrap">
+          <table class="sc-table" aria-label="Batting scorecard">
+            <thead>
+              <tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>
+            </thead>
+            <tbody id="batting-tbody"></tbody>
+          </table>
+        </div>
+        <div class="table-wrap" style="margin-top:10px;">
+          <table class="sc-table" aria-label="Bowling scorecard">
+            <thead>
+              <tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>Econ</th></tr>
+            </thead>
+            <tbody id="bowling-tbody"></tbody>
+          </table>
+        </div>
+        <p id="fow-text" class="muted fow-line hidden"></p>
+      </details>
+
       <div class="subcard">
         <div class="subcard-head">
           <h2>Ball-by-Ball Commentary</h2>

@@ -225,6 +225,53 @@
       .join('');
   }
 
+
+  async function loadFullScorecard() {
+    if (!navigator.onLine) return;
+    try {
+      const res = await fetch(`/api/matches/${MATCH_ID}/scorecard`);
+      if (!res.ok) return;
+      const data = await res.json();
+      const sc = data.scorecard;
+      if (!sc) return;
+      const inn = sc.currentInnings === 2 ? sc.innings2 : sc.innings1;
+      const lbl = $('sc-innings-label');
+      if (lbl) lbl.textContent = `Inn ${sc.currentInnings} ? ${sc.battingTeam}`;
+      const batBody = $('batting-tbody');
+      if (batBody) {
+        batBody.innerHTML = (inn.battingCard || []).map((b) => `
+          <tr>
+            <td>${escapeHtml(b.name)}${b.out ? '' : '*'}<span class="sc-out">${b.out ? escapeHtml(b.dismissal || 'out') : 'batting'}</span></td>
+            <td><strong>${b.runs}</strong></td>
+            <td>${b.balls}</td>
+            <td>${b.fours}</td>
+            <td>${b.sixes}</td>
+            <td>${b.strikeRate}</td>
+          </tr>`).join('') || '<tr><td colspan="6" class="muted">No batting data yet</td></tr>';
+      }
+      const bowlBody = $('bowling-tbody');
+      if (bowlBody) {
+        bowlBody.innerHTML = (inn.bowlingCard || []).map((b) => `
+          <tr>
+            <td>${escapeHtml(b.name)}</td>
+            <td>${b.overs}</td>
+            <td>${b.runs}</td>
+            <td><strong>${b.wickets}</strong></td>
+            <td>${b.economy}</td>
+          </tr>`).join('') || '<tr><td colspan="5" class="muted">No bowling data yet</td></tr>';
+      }
+      const fow = $('fow-text');
+      if (fow) {
+        if (inn.fallOfWickets && inn.fallOfWickets.length) {
+          fow.textContent = 'Fall of wickets: ' + inn.fallOfWickets.map((w) => `${w.score} (${w.batter}, ${w.over})`).join(' ? ');
+          fow.classList.remove('hidden');
+        } else {
+          fow.classList.add('hidden');
+        }
+      }
+    } catch (_) {}
+  }
+
   function escapeHtml(str) {
     return String(str ?? '')
       .replace(/&/g, '&amp;')
@@ -260,6 +307,7 @@
     }
     if (ball.seq > state.lastSeq) state.lastSeq = ball.seq;
     renderScoreboardAndFeed();
+    loadFullScorecard();
   }
 
   function connectWebSocket() {
@@ -305,7 +353,8 @@
       setConnStatus(navigator.onLine ? 'connecting' : 'offline');
       setTimeout(() => {
         state.reconnectDelay = Math.min(10000, state.reconnectDelay * 1.5);
-        connectWebSocket();
+        loadFullScorecard();
+    connectWebSocket();
       }, state.reconnectDelay);
     };
 

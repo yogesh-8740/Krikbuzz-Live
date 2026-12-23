@@ -479,3 +479,13 @@ body {
   gap: 8px;
   flex-wrap: wrap;
 }
+
+.scorecard-summary { cursor: pointer; list-style: none; margin-bottom: 0; }
+.scorecard-details[open] .scorecard-summary { margin-bottom: 10px; }
+.table-wrap { overflow-x: auto; }
+.sc-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.sc-table th, .sc-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+.sc-table th:first-child, .sc-table td:first-child { text-align: left; }
+.sc-table th { color: var(--muted); font-weight: 700; }
+.sc-out { display: block; font-size: 0.72rem; color: var(--muted); }
+.fow-line { margin-top: 8px; font-size: 0.78rem; }
