@@ -610,3 +610,61 @@ body {
   .tab { font-size: 0.78rem; padding: 9px 4px; }
   .bucket-range { font-size: 1.08rem; }
 }
+
+
+/* Desktop 2-Column Broadcast Grid */
+@media (min-width: 960px) {
+  .app-shell {
+    max-width: 1280px;
+    padding: 20px 24px 64px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .scoreboard-card {
+    grid-column: 1 / -1;
+    padding: 22px 26px;
+  }
+
+  /* Hide tab bar on desktop because both columns show everything live */
+  .tabs {
+    display: none;
+  }
+
+  /* Show all 4 panels cleanly across 2 columns */
+  .tab-panel {
+    display: flex !important;
+  }
+
+  #panel-feed {
+    grid-column: 1;
+    grid-row: 2 / span 3;
+  }
+
+  #panel-predict {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  #panel-chat {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  #panel-ask {
+    grid-column: 2;
+    grid-row: 4;
+  }
+
+  .ball-list {
+    max-height: 520px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .chat-list {
+    max-height: 240px;
+  }
+}

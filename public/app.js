@@ -95,7 +95,7 @@
     }
     const runRate = legalBalls > 0 ? ((runs * 6) / legalBalls).toFixed(2) : '0.00';
     const inn1Runs = inn1Balls.reduce((s, b) => s + (b.runs_off_bat || 0) + (b.extras || 0), 0);
-    const target = activeInnings === 2 ? inn1Runs + 1 : null;
+    const target = activeInnings === 2 ? (state.serverTarget ?? (inn1Runs + 1)) : null;
 
     return {
       battingTeam: latestBall.batting_team || 'India',
@@ -235,8 +235,18 @@
       const sc = data.scorecard;
       if (!sc) return;
       const inn = sc.currentInnings === 2 ? sc.innings2 : sc.innings1;
+      if (sc.target !== null && sc.target !== undefined) {
+        const tEl = $('target-text');
+        if (tEl) {
+          tEl.textContent = `Target ${sc.target}`;
+          tEl.classList.remove('hidden');
+        }
+        state.serverTarget = sc.target;
+      } else {
+        state.serverTarget = null;
+      }
       const lbl = $('sc-innings-label');
-      if (lbl) lbl.textContent = `Inn ${sc.currentInnings} ? ${sc.battingTeam}`;
+      if (lbl) lbl.textContent = `Inn ${sc.currentInnings} \u00b7 ${sc.battingTeam}`;
       const batBody = $('batting-tbody');
       if (batBody) {
         batBody.innerHTML = (inn.battingCard || []).map((b) => `
@@ -263,7 +273,7 @@
       const fow = $('fow-text');
       if (fow) {
         if (inn.fallOfWickets && inn.fallOfWickets.length) {
-          fow.textContent = 'Fall of wickets: ' + inn.fallOfWickets.map((w) => `${w.score} (${w.batter}, ${w.over})`).join(' ? ');
+          fow.textContent = 'Fall of wickets: ' + inn.fallOfWickets.map((w) => `${w.score} (${w.batter}, ${w.over})`).join(' | ');
           fow.classList.remove('hidden');
         } else {
           fow.classList.add('hidden');
