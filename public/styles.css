@@ -926,3 +926,63 @@ body {
 .subcard:hover {
   border-color: rgba(96, 165, 250, 0.34);
 }
+
+
+/* === TYPOGRAPHY & UX POLISH === */
+body {
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.brand-name, .score-big, .match-title, .subcard h2, .bucket-range, .team-code {
+  font-family: "Outfit", "Inter", system-ui, sans-serif;
+}
+
+.brand-name {
+  font-size: 1.24rem;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+}
+
+.match-title {
+  font-size: 1.12rem;
+  letter-spacing: -0.015em;
+  background: linear-gradient(90deg, #ffffff 0%, #bae6fd 70%, #fde68a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.subcard h2 {
+  font-size: 1.04rem;
+  letter-spacing: -0.01em;
+  color: #f0f9ff;
+}
+
+.score-big {
+  display: inline-block;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.score-pop {
+  animation: scorePop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes scorePop {
+  0% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(34, 211, 238, 0)); }
+  35% { transform: scale(1.09); filter: drop-shadow(0 0 22px rgba(34, 211, 238, 0.75)); }
+  100% { transform: scale(1); filter: drop-shadow(0 4px 18px rgba(56, 189, 248, 0.28)); }
+}
+
+.ball-comm {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #e2e8f0;
+}
+
+.sc-table tbody tr {
+  transition: background 0.14s ease;
+}
+.sc-table td strong {
+  color: #67e8f9;
+  font-weight: 800;
+}

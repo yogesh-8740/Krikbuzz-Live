@@ -16,6 +16,7 @@
     leaderboard: [],
     feedFilter: 'all',
     flashTimer: null,
+    lastBallAt: null,
   };
 
   const $ = (id) => document.getElementById(id);
@@ -388,7 +389,17 @@
       try {
         const msg = JSON.parse(evt.data);
         if (msg.type === 'ball') {
-          ingestBall(msg); triggerEventFlash(msg);
+          ingestBall(msg);
+          if (!msg.replayed) {
+            state.lastBallAt = Date.now();
+            const sf = $('score-figures');
+            if (sf) {
+              sf.classList.remove('score-pop');
+              void sf.offsetWidth;
+              sf.classList.add('score-pop');
+            }
+          }
+          triggerEventFlash(msg);
         } else if (msg.type === 'commentary') {
           const target = state.balls.find((b) => b.seq === msg.seq);
           if (target) {
@@ -740,6 +751,30 @@
       document.querySelectorAll('.filter-pill').forEach((p) => p.classList.toggle('active', p === btn));
       renderScoreboardAndFeed();
     });
+  });
+
+
+  setInterval(() => {
+    const el = $('last-update-text');
+    if (!el || !state.lastBallAt) return;
+    const sec = Math.max(0, Math.floor((Date.now() - state.lastBallAt) / 1000));
+    el.textContent = sec === 0 ? 'Just now' : sec + 's ago';
+  }, 1000);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const modal = $('auth-modal');
+      if (modal) modal.classList.add('hidden');
+      return;
+    }
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (e.key === '/' && tag !== 'input' && tag !== 'textarea') {
+      e.preventDefault();
+      const askTab = $('tab-ask');
+      if (askTab && askTab.offsetParent !== null) askTab.click();
+      const askInput = $('ask-input');
+      if (askInput) askInput.focus();
+    }
   });
 
   loadStoredAuth();
