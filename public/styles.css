@@ -756,3 +756,173 @@ body {
   border-color: var(--primary);
   color: #6ee7b7;
 }
+
+
+/* === CHAMPIONSHIP NIGHT THEME === */
+:root {
+  --bg: #050818;
+  --surface: rgba(12, 18, 42, 0.88);
+  --surface-solid: #0c122a;
+  --surface-alt: rgba(23, 33, 68, 0.72);
+  --border: rgba(96, 165, 250, 0.18);
+  --border-bright: rgba(34, 211, 238, 0.42);
+  --text: #f8fafc;
+  --muted: #93c5fd;
+  --primary: #22d3ee;
+  --primary-glow: rgba(34, 211, 238, 0.38);
+  --primary-dark: #0284c7;
+  --accent: #fbbf24;
+  --danger: #f43f5e;
+  --info: #38bdf8;
+}
+
+body {
+  background:
+    radial-gradient(950px 440px at 12% -6%, rgba(37, 99, 235, 0.30), transparent 65%),
+    radial-gradient(820px 420px at 90% 4%, rgba(251, 191, 36, 0.14), transparent 58%),
+    radial-gradient(650px 380px at 50% 100%, rgba(168, 85, 247, 0.14), transparent 60%),
+    linear-gradient(180deg, #040714 0%, #070d24 55%, #040714 100%);
+  background-attachment: fixed;
+}
+
+.topbar {
+  background: rgba(5, 8, 24, 0.84);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+.brand strong {
+  background: linear-gradient(90deg, #22d3ee, #60a5fa, #fbbf24);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand-dot {
+  background: #22d3ee;
+  box-shadow: 0 0 12px #22d3ee;
+}
+
+/* Hero Broadcast Scoreboard */
+.scoreboard-card {
+  background:
+    radial-gradient(560px 240px at 88% 0%, rgba(34, 211, 238, 0.24), transparent 65%),
+    radial-gradient(400px 200px at 10% 100%, rgba(251, 191, 36, 0.14), transparent 60%),
+    linear-gradient(135deg, #0f1f4b 0%, #0b1636 52%, #0a1026 100%);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  box-shadow: 0 18px 46px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.scoreboard-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #22d3ee 0%, #3b82f6 40%, #a855f7 70%, #fbbf24 100%);
+}
+
+.match-venue {
+  color: #fde68a;
+}
+
+.team-code {
+  color: #041226;
+  background: linear-gradient(135deg, #67e8f9, #38bdf8);
+  border: none;
+  box-shadow: 0 4px 14px rgba(34, 211, 238, 0.32);
+}
+
+.score-big {
+  background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 18px rgba(56, 189, 248, 0.28));
+}
+
+.metric-chip {
+  background: rgba(5, 10, 28, 0.65);
+  border-color: rgba(96, 165, 250, 0.28);
+  color: #e0f2fe;
+}
+
+.chase-fill {
+  background: linear-gradient(90deg, #22d3ee 0%, #3b82f6 55%, #fbbf24 100%);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.45);
+}
+
+.pill-live {
+  background: rgba(34, 211, 238, 0.16);
+  color: #67e8f9;
+  border-color: rgba(34, 211, 238, 0.6);
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.3);
+}
+
+.tab.active, .btn-primary {
+  background: linear-gradient(135deg, #22d3ee 0%, #2563eb 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
+}
+
+.btn-accent {
+  background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+  color: #1c1917;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+}
+
+.bucket-btn:hover {
+  border-color: #fbbf24;
+  background: rgba(251, 191, 36, 0.12);
+  box-shadow: 0 8px 20px rgba(251, 191, 36, 0.2);
+}
+
+.bucket-range {
+  background: linear-gradient(135deg, #67e8f9, #fbbf24);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.lb-pts { color: #fbbf24; }
+.chat-author { color: #67e8f9; }
+
+.filter-pill.active {
+  background: rgba(34, 211, 238, 0.18);
+  border-color: #22d3ee;
+  color: #67e8f9;
+}
+
+.answer-box {
+  background: linear-gradient(135deg, rgba(29, 78, 216, 0.28), rgba(15, 23, 42, 0.92));
+  border: 1px solid rgba(56, 189, 248, 0.5);
+}
+
+.inline-success {
+  background: rgba(2, 132, 199, 0.22);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+
+.ball-pill.four {
+  background: linear-gradient(135deg, #06b6d4, #2563eb);
+  border-color: #67e8f9;
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.45);
+}
+
+.ball-pill.six {
+  background: linear-gradient(135deg, #d946ef, #7c3aed);
+  border-color: #f5d0fe;
+  box-shadow: 0 0 14px rgba(217, 70, 239, 0.5);
+}
+
+.ball-pill.wicket {
+  background: linear-gradient(135deg, #f43f5e, #be123c);
+  border-color: #fda4af;
+  box-shadow: 0 0 14px rgba(244, 63, 94, 0.5);
+}
+
+.subcard {
+  box-shadow: 0 12px 30px rgba(2, 6, 23, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.subcard:hover {
+  border-color: rgba(96, 165, 250, 0.34);
+}
