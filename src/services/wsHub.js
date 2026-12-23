@@ -112,7 +112,11 @@ class WebSocketHub {
 
     try {
       // Step 2: Replay missed balls strictly in order
-      const missedBalls = await this.store.getBallsSince(matchId, sinceSeq);
+      let missedBalls = await this.pubsub.getCachedBallsSince(matchId, sinceSeq);
+      const replaySource = missedBalls ? 'redis-ram' : 'db';
+      if (!missedBalls) {
+        missedBalls = await this.store.getBallsSince(matchId, sinceSeq);
+      }
       for (const ball of missedBalls) {
         if (ws.readyState !== WebSocket.OPEN) return;
         if (ball.seq > client.lastSentSeq) {
@@ -139,6 +143,7 @@ class WebSocketHub {
         matchId,
         lastSeq: client.lastSentSeq,
         replayedCount: missedBalls.length,
+        replaySource,
       });
     } catch (err) {
       console.error('[WS] Replay error:', err.message);

@@ -60,6 +60,34 @@ if (this.sub) this.sub.disconnect();
     }
   }
 
+
+  async cacheBall(matchId, ball) {
+    if (!this.useRedis || !this.pub || !ball || typeof ball.seq !== 'number') return;
+    const key = `krikbuzz:balls:${matchId}`;
+    try {
+      await this.pub.zadd(key, ball.seq, JSON.stringify(ball));
+      // Bound RAM usage to latest 500 balls per match
+      await this.pub.zremrangebyrank(key, 0, -501);
+    } catch (_) {}
+  }
+
+  async getCachedBallsSince(matchId, sinceSeq) {
+    if (!this.useRedis || !this.pub) return null;
+    const key = `krikbuzz:balls:${matchId}`;
+    try {
+      const count = await this.pub.zcard(key);
+      if (count === 0) return null;
+      const oldest = await this.pub.zrange(key, 0, 0, 'WITHSCORES');
+      const minSeq = oldest.length >= 2 ? Number(oldest[1]) : Infinity;
+      // Only serve from RAM if cache covers the requested gap cleanly
+      if (sinceSeq + 1 < minSeq) return null;
+      const raw = await this.pub.zrangebyscore(key, sinceSeq + 1, '+inf');
+      return raw.map((item) => JSON.parse(item));
+    } catch (_) {
+      return null;
+    }
+  }
+
   subscribe(matchId, handler) {
     this.emitter.on(matchId, handler);
     return () => this.emitter.off(matchId, handler);

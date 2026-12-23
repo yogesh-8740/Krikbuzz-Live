@@ -50,6 +50,7 @@ async function startServer() {
 
     // 1. Broadcast every ball IMMEDIATELY (never blocked by AI commentary)
     onBallCreated: async (matchId, ball) => {
+      pubsub.cacheBall(matchId, ball).catch(() => {});
       await pubsub.publish(matchId, { type: 'ball', ...ball });
 
       // Async non-blocking AI commentary (M6a)
