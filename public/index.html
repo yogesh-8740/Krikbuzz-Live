@@ -53,6 +53,17 @@
         </div>
       </div>
 
+            <div id="event-flash" class="event-flash hidden" aria-live="assertive"></div>
+      <div id="chase-bar-wrap" class="chase-wrap hidden">
+        <div class="chase-meta">
+          <span id="chase-text">Target chase</span>
+          <span id="rrr-text">RRR 0.00</span>
+        </div>
+        <div class="chase-track">
+          <div id="chase-fill" class="chase-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
       <div id="recent-strip" class="recent-strip" aria-label="Recent deliveries"></div>
 
       <div id="innings-summary-box" class="summary-box hidden" aria-live="polite">
@@ -99,6 +110,11 @@
         <div class="subcard-head">
           <h2>Ball-by-Ball Commentary</h2>
           <span id="feed-count" class="muted">0 balls</span>
+        </div>
+                <div id="feed-filters" class="filter-row" role="group" aria-label="Filter commentary">
+          <button type="button" class="filter-pill active" data-filter="all">All</button>
+          <button type="button" class="filter-pill" data-filter="boundaries">4s &amp; 6s</button>
+          <button type="button" class="filter-pill" data-filter="wickets">Wickets</button>
         </div>
         <div id="feed-loading" class="skeleton-list">
           <div class="skeleton-line"></div>

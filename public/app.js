@@ -14,6 +14,8 @@
     reconnectDelay: 1000,
     chat: [],
     leaderboard: [],
+    feedFilter: 'all',
+    flashTimer: null,
   };
 
   const $ = (id) => document.getElementById(id);
@@ -119,6 +121,32 @@
     return { label: String(b.runs_off_bat || 0), cls: '' };
   }
 
+
+  function triggerEventFlash(ball) {
+    if (!ball || ball.replayed) return;
+    const el = $('event-flash');
+    if (!el) return;
+    let cls = '';
+    let msg = '';
+    if (ball.is_wicket) {
+      cls = 'wicket';
+      msg = 'WICKET! ' + (ball.dismissed_batter || ball.batter) + ' out (' + (ball.wicket_type || 'out') + ') - b ' + ball.bowler;
+    } else if (ball.runs_off_bat === 6) {
+      cls = 'six';
+      msg = 'MASSIVE SIX! ' + ball.batter + ' clears the ropes off ' + ball.bowler + '!';
+    } else if (ball.runs_off_bat === 4) {
+      cls = 'four';
+      msg = 'FOUR! Crisp boundary by ' + ball.batter + '!';
+    } else {
+      return;
+    }
+    el.className = 'event-flash ' + cls;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(state.flashTimer);
+    state.flashTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+  }
+
   function renderScoreboardAndFeed() {
     const sc = computeLocalScorecard();
     $('match-title').textContent = state.match?.title || 'India vs Australia — T20 Live Demo';
@@ -155,7 +183,12 @@
     $('feed-count').textContent = `${state.balls.length} balls`;
 
     const feed = $('ball-feed');
-    const latestFirst = state.balls.slice(-40).reverse();
+    const filteredBalls = state.balls.filter((b) => {
+      if (state.feedFilter === 'boundaries') return b.runs_off_bat === 4 || b.runs_off_bat === 6;
+      if (state.feedFilter === 'wickets') return b.is_wicket;
+      return true;
+    });
+    const latestFirst = filteredBalls.slice(-40).reverse();
     feed.innerHTML = latestFirst
       .map((b) => {
         const badge = ballBadge(b);
@@ -244,6 +277,21 @@
         state.serverTarget = sc.target;
       } else {
         state.serverTarget = null;
+      }
+      const chaseWrap = $('chase-bar-wrap');
+      if (chaseWrap) {
+        if (sc.target !== null && sc.target !== undefined && sc.currentInnings === 2) {
+          const pct = Math.min(100, Math.round((sc.runs / Math.max(1, sc.target)) * 100));
+          const cText = $('chase-text');
+          const rText = $('rrr-text');
+          const cFill = $('chase-fill');
+          if (cText) cText.textContent = 'Need ' + sc.runsNeeded + ' runs off ' + sc.ballsRemaining + ' balls';
+          if (rText) rText.textContent = 'RRR ' + (sc.requiredRunRate ?? 0);
+          if (cFill) cFill.style.width = pct + '%';
+          chaseWrap.classList.remove('hidden');
+        } else {
+          chaseWrap.classList.add('hidden');
+        }
       }
       const lbl = $('sc-innings-label');
       if (lbl) lbl.textContent = `Inn ${sc.currentInnings} \u00b7 ${sc.battingTeam}`;
@@ -340,7 +388,7 @@
       try {
         const msg = JSON.parse(evt.data);
         if (msg.type === 'ball') {
-          ingestBall(msg);
+          ingestBall(msg); triggerEventFlash(msg);
         } else if (msg.type === 'commentary') {
           const target = state.balls.find((b) => b.seq === msg.seq);
           if (target) {
@@ -685,6 +733,14 @@
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   }
+
+  document.querySelectorAll('.filter-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.feedFilter = btn.dataset.filter || 'all';
+      document.querySelectorAll('.filter-pill').forEach((p) => p.classList.toggle('active', p === btn));
+      renderScoreboardAndFeed();
+    });
+  });
 
   loadStoredAuth();
   bootstrap();
