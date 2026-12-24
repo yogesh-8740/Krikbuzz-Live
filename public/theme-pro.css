@@ -1,0 +1,198 @@
+﻿/* Krikbuzz Live - 60-30-10 Pro Design System */
+:root {
+  /* 60% Neutral Canvas (softened dark ground, no pure #000000) */
+  --kb-canvas: #0e1118;
+  --kb-canvas-elevated: #121620;
+
+  /* 30% Quiet Supporting Surfaces */
+  --kb-surface: #151a24;
+  --kb-surface-2: #1c2331;
+  --kb-border: rgba(148, 163, 184, 0.14);
+  --kb-border-strong: rgba(148, 163, 184, 0.28);
+
+  /* Legible Text Hierarchy (no harsh #FFFFFF fatigue) */
+  --kb-text: #e6eaf2;
+  --kb-text-muted: #94a0b8;
+  --kb-text-dim: #6f7c96;
+
+  /* 10% Interactive Accent (default: Deep / Electric Blue) */
+  --kb-accent: #3b82f6;
+  --kb-accent-hover: #60a5fa;
+  --kb-accent-active: #2563eb;
+  --kb-accent-soft: rgba(59, 130, 246, 0.14);
+  --kb-accent-ring: rgba(96, 165, 250, 0.55);
+  --kb-accent-ink: #f8fafc;
+
+  /* Secondary Semantic Accents (used sparingly) */
+  --kb-gold: #d4af6a;
+  --kb-emerald: #10b981;
+  --kb-coral: #f43f5e;
+}
+
+/* Accent Themes matching all 4 choices */
+html[data-kb-accent="blue"] {
+  --kb-accent: #3b82f6;
+  --kb-accent-hover: #60a5fa;
+  --kb-accent-active: #2563eb;
+  --kb-accent-soft: rgba(59, 130, 246, 0.14);
+  --kb-accent-ring: rgba(96, 165, 250, 0.6);
+  --kb-accent-ink: #f8fafc;
+}
+
+html[data-kb-accent="gold"] {
+  --kb-accent: #c8a256;
+  --kb-accent-hover: #dfc07f;
+  --kb-accent-active: #b08b43;
+  --kb-accent-soft: rgba(200, 162, 86, 0.15);
+  --kb-accent-ring: rgba(223, 192, 127, 0.6);
+  --kb-accent-ink: #101014;
+}
+
+html[data-kb-accent="emerald"] {
+  --kb-accent: #10b981;
+  --kb-accent-hover: #34d399;
+  --kb-accent-active: #059669;
+  --kb-accent-soft: rgba(16, 185, 129, 0.14);
+  --kb-accent-ring: rgba(52, 211, 153, 0.6);
+  --kb-accent-ink: #071612;
+}
+
+html[data-kb-accent="coral"] {
+  --kb-accent: #e86b58;
+  --kb-accent-hover: #f28b7b;
+  --kb-accent-active: #cf5240;
+  --kb-accent-soft: rgba(232, 107, 88, 0.15);
+  --kb-accent-ring: rgba(242, 139, 123, 0.6);
+  --kb-accent-ink: #140c0b;
+}
+
+/* 60% Canvas */
+body {
+  background: radial-gradient(circle at 20% 0%, #151c2c 0%, var(--kb-canvas) 52%) !important;
+  color: var(--kb-text) !important;
+}
+
+/* 30% Desaturated Chrome */
+.topbar,
+.scoreboard-card,
+.subcard,
+.kb-insights-card,
+.kb-extras-card,
+.modal-card {
+  background: var(--kb-surface) !important;
+  border: 1px solid var(--kb-border) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28) !important;
+}
+
+.metric-chip,
+.kb-over-pill,
+.kb-mode-btn {
+  background: var(--kb-surface-2) !important;
+  border-color: var(--kb-border) !important;
+  color: var(--kb-text-muted) !important;
+}
+
+/* 10% Saturated Interactive States */
+a {
+  color: var(--kb-accent-hover);
+}
+
+.btn-primary,
+.btn-accent,
+.tab.active,
+.kb-mode-btn.active {
+  background: var(--kb-accent-soft) !important;
+  border-color: var(--kb-accent) !important;
+  color: var(--kb-accent-hover) !important;
+}
+
+.btn-primary:hover,
+.btn-accent:hover,
+.bucket-btn:hover,
+.kb-mode-btn:hover,
+.kb-over-pill:hover,
+.icon-btn:hover {
+  border-color: var(--kb-accent-hover) !important;
+  color: var(--kb-text) !important;
+  background: var(--kb-accent-soft) !important;
+}
+
+.btn-primary:active,
+.btn-accent:active,
+.bucket-btn:active {
+  background: var(--kb-accent-active) !important;
+  color: var(--kb-accent-ink) !important;
+}
+
+.kb-wp-bar-a {
+  background: linear-gradient(90deg, var(--kb-accent-active), var(--kb-accent-hover)) !important;
+  box-shadow: 0 0 12px var(--kb-accent-soft) !important;
+}
+
+.kb-wp-left .kb-wp-pct {
+  color: var(--kb-accent-hover) !important;
+}
+
+/* Clear Keyboard Focus Outlines */
+:focus-visible {
+  outline: 2px solid var(--kb-accent-hover) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px var(--kb-accent-soft) !important;
+}
+
+/* Subtle Accent Switcher Pill (bottom-left) */
+.kb-theme-dock {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(21, 26, 36, 0.9);
+  border: 1px solid var(--kb-border-strong);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+}
+
+.kb-theme-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--kb-text-muted);
+  margin-right: 2px;
+}
+
+.kb-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.kb-swatch:hover {
+  transform: scale(1.16);
+}
+
+.kb-swatch.active {
+  border-color: var(--kb-text);
+  box-shadow: 0 0 0 2px var(--kb-accent-ring);
+}
+
+@media (max-width: 640px) {
+  .kb-theme-dock {
+    left: 12px;
+    bottom: 12px;
+    padding: 5px 8px;
+    gap: 5px;
+  }
+  .kb-theme-label {
+    display: none;
+  }
+}
