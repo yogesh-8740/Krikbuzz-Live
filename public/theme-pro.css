@@ -1,50 +1,40 @@
-﻿/* Krikbuzz Live - 60-30-10 Pro Design System */
+﻿/* Krikbuzz Live - 60-30-10 Pro Design System (Full Live Accent Override) */
 :root {
-  /* 60% Neutral Canvas (softened dark ground, no pure #000000) */
   --kb-canvas: #0e1118;
-  --kb-canvas-elevated: #121620;
-
-  /* 30% Quiet Supporting Surfaces */
   --kb-surface: #151a24;
   --kb-surface-2: #1c2331;
   --kb-border: rgba(148, 163, 184, 0.14);
   --kb-border-strong: rgba(148, 163, 184, 0.28);
-
-  /* Legible Text Hierarchy (no harsh #FFFFFF fatigue) */
   --kb-text: #e6eaf2;
   --kb-text-muted: #94a0b8;
-  --kb-text-dim: #6f7c96;
 
-  /* 10% Interactive Accent (default: Deep / Electric Blue) */
+  /* Default: Electric Blue */
   --kb-accent: #3b82f6;
   --kb-accent-hover: #60a5fa;
   --kb-accent-active: #2563eb;
-  --kb-accent-soft: rgba(59, 130, 246, 0.14);
+  --kb-accent-soft: rgba(59, 130, 246, 0.16);
   --kb-accent-ring: rgba(96, 165, 250, 0.55);
+  --kb-accent-glow: rgba(59, 130, 246, 0.42);
   --kb-accent-ink: #f8fafc;
-
-  /* Secondary Semantic Accents (used sparingly) */
-  --kb-gold: #d4af6a;
-  --kb-emerald: #10b981;
-  --kb-coral: #f43f5e;
 }
 
-/* Accent Themes matching all 4 choices */
 html[data-kb-accent="blue"] {
   --kb-accent: #3b82f6;
   --kb-accent-hover: #60a5fa;
   --kb-accent-active: #2563eb;
-  --kb-accent-soft: rgba(59, 130, 246, 0.14);
+  --kb-accent-soft: rgba(59, 130, 246, 0.16);
   --kb-accent-ring: rgba(96, 165, 250, 0.6);
+  --kb-accent-glow: rgba(59, 130, 246, 0.45);
   --kb-accent-ink: #f8fafc;
 }
 
 html[data-kb-accent="gold"] {
-  --kb-accent: #c8a256;
-  --kb-accent-hover: #dfc07f;
-  --kb-accent-active: #b08b43;
-  --kb-accent-soft: rgba(200, 162, 86, 0.15);
-  --kb-accent-ring: rgba(223, 192, 127, 0.6);
+  --kb-accent: #d4af5f;
+  --kb-accent-hover: #ebd08c;
+  --kb-accent-active: #b89140;
+  --kb-accent-soft: rgba(212, 175, 95, 0.18);
+  --kb-accent-ring: rgba(235, 208, 140, 0.6);
+  --kb-accent-glow: rgba(212, 175, 95, 0.45);
   --kb-accent-ink: #101014;
 }
 
@@ -52,8 +42,9 @@ html[data-kb-accent="emerald"] {
   --kb-accent: #10b981;
   --kb-accent-hover: #34d399;
   --kb-accent-active: #059669;
-  --kb-accent-soft: rgba(16, 185, 129, 0.14);
+  --kb-accent-soft: rgba(16, 185, 129, 0.16);
   --kb-accent-ring: rgba(52, 211, 153, 0.6);
+  --kb-accent-glow: rgba(16, 185, 129, 0.45);
   --kb-accent-ink: #071612;
 }
 
@@ -61,18 +52,27 @@ html[data-kb-accent="coral"] {
   --kb-accent: #e86b58;
   --kb-accent-hover: #f28b7b;
   --kb-accent-active: #cf5240;
-  --kb-accent-soft: rgba(232, 107, 88, 0.15);
+  --kb-accent-soft: rgba(232, 107, 88, 0.18);
   --kb-accent-ring: rgba(242, 139, 123, 0.6);
+  --kb-accent-glow: rgba(232, 107, 88, 0.45);
   --kb-accent-ink: #140c0b;
 }
 
-/* 60% Canvas */
+/* Also sync any root variables used by existing styles.css */
+html[data-kb-accent] {
+  --accent: var(--kb-accent) !important;
+  --accent-color: var(--kb-accent) !important;
+  --primary: var(--kb-accent) !important;
+  --cyan: var(--kb-accent-hover) !important;
+}
+
+/* 60% Soft Dark Canvas */
 body {
-  background: radial-gradient(circle at 20% 0%, #151c2c 0%, var(--kb-canvas) 52%) !important;
+  background: radial-gradient(circle at 20% 0%, #151c2c 0%, var(--kb-canvas) 54%) !important;
   color: var(--kb-text) !important;
 }
 
-/* 30% Desaturated Chrome */
+/* 30% Quiet Supporting Surfaces */
 .topbar,
 .scoreboard-card,
 .subcard,
@@ -84,6 +84,65 @@ body {
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28) !important;
 }
 
+/* Top glowing stripe on hero scoreboard */
+.scoreboard-card::before {
+  background: linear-gradient(90deg, var(--kb-accent), var(--kb-accent-hover), var(--kb-accent-active)) !important;
+}
+
+/* Brand dot & logo highlight */
+.brand-dot {
+  background: var(--kb-accent-hover) !important;
+  box-shadow: 0 0 12px var(--kb-accent-glow) !important;
+}
+.brand-name strong {
+  color: var(--kb-accent-hover) !important;
+}
+
+/* Team badge (INDIA / AUSTRALIA) */
+.team-code {
+  background: var(--kb-accent) !important;
+  color: var(--kb-accent-ink) !important;
+  border-color: var(--kb-accent-hover) !important;
+  box-shadow: 0 0 18px var(--kb-accent-soft) !important;
+}
+
+/* Big score glow */
+.score-big {
+  text-shadow: 0 0 28px var(--kb-accent-glow) !important;
+}
+
+/* Chase progress bar fill */
+.chase-bar-fill,
+.chase-fill,
+.progress-fill {
+  background: linear-gradient(90deg, var(--kb-accent-active), var(--kb-accent-hover)) !important;
+  box-shadow: 0 0 14px var(--kb-accent-glow) !important;
+}
+
+/* Ball 4 badge (keep W crimson and 6 magenta) */
+.ball-chip.four,
+.ball-dot.four,
+.ball-4 {
+  background: var(--kb-accent) !important;
+  color: var(--kb-accent-ink) !important;
+  box-shadow: 0 0 12px var(--kb-accent-glow) !important;
+}
+
+/* Scorecard highlights: runs column, batting status, Inn tag */
+.sc-runs,
+.sc-inn-label,
+.sc-tag,
+.sc-sub,
+td.num-accent,
+.scorecard-table td:nth-child(2),
+.scorecard-table .batter-status,
+.scorecard-table .dismissal,
+.sc-batting,
+.subcard-head .muted {
+  color: var(--kb-accent-hover) !important;
+}
+
+/* Chips & controls */
 .metric-chip,
 .kb-over-pill,
 .kb-mode-btn {
@@ -92,9 +151,9 @@ body {
   color: var(--kb-text-muted) !important;
 }
 
-/* 10% Saturated Interactive States */
+/* Interactive states (10% accent rule) */
 a {
-  color: var(--kb-accent-hover);
+  color: var(--kb-accent-hover) !important;
 }
 
 .btn-primary,
@@ -124,23 +183,23 @@ a {
   color: var(--kb-accent-ink) !important;
 }
 
+/* Win Probability bar */
 .kb-wp-bar-a {
   background: linear-gradient(90deg, var(--kb-accent-active), var(--kb-accent-hover)) !important;
   box-shadow: 0 0 12px var(--kb-accent-soft) !important;
 }
-
 .kb-wp-left .kb-wp-pct {
   color: var(--kb-accent-hover) !important;
 }
 
-/* Clear Keyboard Focus Outlines */
+/* Clear Keyboard Focus Rings */
 :focus-visible {
   outline: 2px solid var(--kb-accent-hover) !important;
   outline-offset: 2px !important;
   box-shadow: 0 0 0 4px var(--kb-accent-soft) !important;
 }
 
-/* Subtle Accent Switcher Pill (bottom-left) */
+/* Subtle Accent Switcher Dock (bottom-left) */
 .kb-theme-dock {
   position: fixed;
   left: 18px;
@@ -151,7 +210,7 @@ a {
   gap: 7px;
   padding: 6px 10px;
   border-radius: 999px;
-  background: rgba(21, 26, 36, 0.9);
+  background: rgba(21, 26, 36, 0.92);
   border: 1px solid var(--kb-border-strong);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
   backdrop-filter: blur(10px);
