@@ -144,3 +144,74 @@ test('Simulator generates strictly monotonic seq numbers and replays cleanly wit
 
   if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);
 });
+
+
+test('Simulator handles 10-wicket all-out transitions from innings 1 to 2 with monotonic seq', async () => {
+  const tmpFile = path.join(os.tmpdir(), `krikbuzz-inn-${Date.now()}.json`);
+  const store = new FileStore(tmpFile);
+  await store.init();
+  await store.upsertMatch({ id: 'demo', title: 'IND vs AUS', team_a: 'India', team_b: 'Australia' });
+
+  const sim = new MatchSimulator({ store });
+  for (let i = 0; i < 10; i++) {
+    await sim.emitNextBall('demo', { is_wicket: true, wicket_type: 'bowled', runs_off_bat: 0, extras: 0, is_legal: true });
+  }
+
+  const match = await store.getMatch('demo');
+  assert.equal(match.current_innings, 2);
+  assert.equal(match.cycle, 1);
+
+  const nextBall = await sim.emitNextBall('demo', { runs_off_bat: 4, extras: 0, is_legal: true });
+  assert.equal(nextBall.innings, 2);
+  assert.equal(nextBall.seq, 11);
+
+  if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);
+});
+
+test('Simulator loops to next cycle on chase win while keeping seq strictly increasing', async () => {
+  const tmpFile = path.join(os.tmpdir(), `krikbuzz-chase-${Date.now()}.json`);
+  const store = new FileStore(tmpFile);
+  await store.init();
+  await store.upsertMatch({ id: 'demo', title: 'IND vs AUS', team_a: 'India', team_b: 'Australia' });
+
+  const sim = new MatchSimulator({ store });
+  // Score 6 in innings 1, then get all out in 10 wickets
+  await sim.emitNextBall('demo', { runs_off_bat: 6, extras: 0, is_legal: true });
+  for (let i = 0; i < 10; i++) {
+    await sim.emitNextBall('demo', { is_wicket: true, wicket_type: 'caught', runs_off_bat: 0, extras: 0, is_legal: true });
+  }
+
+  // Chase target (7 runs) with two fours in innings 2
+  await sim.emitNextBall('demo', { runs_off_bat: 4, extras: 0, is_legal: true });
+  await sim.emitNextBall('demo', { runs_off_bat: 4, extras: 0, is_legal: true });
+
+  const matchAfterChase = await store.getMatch('demo');
+  assert.equal(matchAfterChase.cycle, 2);
+  assert.equal(matchAfterChase.current_innings, 1);
+
+  const newCycleBall = await sim.emitNextBall('demo', { runs_off_bat: 1, extras: 0, is_legal: true });
+  assert.equal(newCycleBall.cycle, 2);
+  assert.equal(newCycleBall.seq, 14);
+
+  if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);
+});
+
+test('Scorecard computes fall of wickets and handles mixed wides/no-balls accurately', () => {
+  const match = {
+    id: 'demo', title: 'IND vs AUS', team_a: 'India', team_b: 'Australia',
+    venue: 'Wankhede', status: 'live', cycle: 1, current_innings: 1,
+  };
+  const balls = [
+    { seq: 1, cycle: 1, innings: 1, over_num: 1, ball_in_over: 0, batting_team: 'India', bowling_team: 'Australia', batter: 'R. Sharma', bowler: 'M. Starc', runs_off_bat: 0, extras: 1, extra_type: 'WD', is_legal: false, is_wicket: false },
+    { seq: 2, cycle: 1, innings: 1, over_num: 1, ball_in_over: 0, batting_team: 'India', bowling_team: 'Australia', batter: 'R. Sharma', bowler: 'M. Starc', runs_off_bat: 4, extras: 1, extra_type: 'NB', is_legal: false, is_wicket: false },
+    { seq: 3, cycle: 1, innings: 1, over_num: 1, ball_in_over: 1, batting_team: 'India', bowling_team: 'Australia', batter: 'R. Sharma', bowler: 'M. Starc', runs_off_bat: 0, extras: 0, extra_type: null, is_legal: true, is_wicket: true, wicket_type: 'lbw', dismissed_batter: 'R. Sharma' },
+  ];
+
+  const sc = computeScorecard(match, balls);
+  assert.equal(sc.runs, 6);
+  assert.equal(sc.legalBalls, 1);
+  assert.equal(sc.overs, '0.1');
+  assert.equal(sc.wickets, 1);
+  assert.equal(sc.innings1.fallOfWickets.length, 1);
+  assert.equal(sc.innings1.fallOfWickets[0].score, '6/1');
+});
