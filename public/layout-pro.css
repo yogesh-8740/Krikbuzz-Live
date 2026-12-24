@@ -263,3 +263,35 @@ table td:last-child {
     padding: 20px 20px 0 !important;
   }
 }
+/* Final micro-polish: table breathing room & quiet header hierarchy */
+.scorecard-table th:first-child,
+.scorecard-table td:first-child,
+table th:first-child,
+table td:first-child {
+  padding-left: 12px !important;
+}
+.scorecard-table th:last-child,
+.scorecard-table td:last-child,
+table th:last-child,
+table td:last-child {
+  padding-right: 12px !important;
+}
+
+.match-venue {
+  color: var(--kb-text-muted) !important;
+}
+
+.bucket-range {
+  color: var(--kb-accent-hover) !important;
+}
+
+.kb-theme-dock,
+.kb-react-dock {
+  opacity: 0.88;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.kb-theme-dock:hover,
+.kb-react-dock:hover {
+  opacity: 1;
+}
