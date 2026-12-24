@@ -143,10 +143,12 @@ class FileStore {
     return ball;
   }
 
-  async getBallsSince(matchId, sinceSeq = 0) {
-    return this.data.balls
+  async getBallsSince(matchId, sinceSeq = 0, limit = 400) {
+    const safeLimit = Math.max(1, Math.min(1000, Number(limit) || 400));
+    const filtered = this.data.balls
       .filter((b) => b.match_id === matchId && b.seq > sinceSeq)
       .sort((a, b) => a.seq - b.seq);
+    return sinceSeq <= 0 ? filtered.slice(-safeLimit) : filtered.slice(0, safeLimit);
   }
 
   async getOverBalls(matchId, cycle, innings, overNum) {
@@ -434,10 +436,26 @@ class PostgresStore {
     return rows[0] || null;
   }
 
-  async getBallsSince(matchId, sinceSeq = 0) {
+  async getBallsSince(matchId, sinceSeq = 0, limit = 400) {
+    const safeLimit = Math.max(1, Math.min(1000, Number(limit) || 400));
+    if (sinceSeq <= 0) {
+      const { rows } = await this.pool.query(
+        `SELECT * FROM (
+           SELECT * FROM balls
+           WHERE match_id = $1
+           ORDER BY seq DESC
+           LIMIT $2
+         ) recent ORDER BY seq ASC`,
+        [matchId, safeLimit]
+      );
+      return rows;
+    }
     const { rows } = await this.pool.query(
-      'SELECT * FROM balls WHERE match_id = $1 AND seq > $2 ORDER BY seq ASC',
-      [matchId, sinceSeq]
+      `SELECT * FROM balls
+       WHERE match_id = $1 AND seq > $2
+       ORDER BY seq ASC
+       LIMIT $3`,
+      [matchId, sinceSeq, safeLimit]
     );
     return rows;
   }

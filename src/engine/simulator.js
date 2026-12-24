@@ -66,6 +66,7 @@ class MatchSimulator {
     this.intervalMs = intervalMs;
     this.timer = null;
     this.running = false;
+    this._ticking = false;
     this.stateByMatch = new Map();
   }
 
@@ -237,10 +238,14 @@ class MatchSimulator {
     if (this.running) return;
     this.running = true;
     this.timer = setInterval(async () => {
+      if (this._ticking) return;
+      this._ticking = true;
       try {
         await this.emitNextBall(matchId);
       } catch (err) {
         console.error('[Simulator] tick error:', err.message);
+      } finally {
+        this._ticking = false;
       }
     }, this.intervalMs);
     if (this.timer.unref) this.timer.unref();
