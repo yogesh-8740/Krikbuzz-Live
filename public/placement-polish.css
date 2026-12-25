@@ -1,0 +1,58 @@
+﻿/* Krikbuzz Live - Placement-Ready Visual Fixes */
+
+/* 1. Move Accent switcher & Reaction dock out of the way (zero overlap!) */
+.kb-theme-dock {
+  position: static !important;
+  margin: 0 !important;
+  padding: 4px 8px !important;
+  box-shadow: none !important;
+  background: rgba(15, 23, 42, 0.72) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  backdrop-filter: none !important;
+}
+
+.kb-react-dock {
+  position: static !important;
+  display: inline-flex !important;
+  margin: 12px 0 0 0 !important;
+  box-shadow: none !important;
+  background: rgba(15, 23, 42, 0.72) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  backdrop-filter: none !important;
+}
+
+/* 2. Give Ball-by-Ball Commentary breathing room so top ball never clips */
+.ball-list {
+  padding: 10px 6px 10px 2px !important;
+  scroll-padding-top: 10px !important;
+}
+
+/* 3. Restore gold (big over 12+) and crimson (wicket over) pill highlights */
+.kb-over-pill.kb-big {
+  background: rgba(251, 191, 36, 0.14) !important;
+  border-color: rgba(251, 191, 36, 0.65) !important;
+}
+
+.kb-over-pill.kb-wkt {
+  background: rgba(244, 63, 94, 0.14) !important;
+  border-color: rgba(244, 63, 94, 0.65) !important;
+}
+
+.kb-over-pill.kb-live {
+  border-color: var(--kb-accent-hover) !important;
+  box-shadow: 0 0 0 1px var(--kb-accent-soft), 0 0 14px var(--kb-accent-soft) !important;
+}
+
+/* 4. Calm metadata labels so scores & CTAs own the visual focus */
+.ball-meta,
+.subcard > p.muted,
+.subcard-head .muted {
+  color: #94a0b8 !important;
+}
+
+/* Keep right-edge Predict button & Ask button crisp */
+.kb-wp-bar-a,
+.chase-bar-fill,
+.chase-fill {
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
