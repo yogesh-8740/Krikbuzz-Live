@@ -1,78 +1,61 @@
-# Krikbuzz Live
+﻿# Krikbuzz Live
 
-A real-time, mobile-first cricket match centre with sub-second WebSocket fan-out, race-free reconnect replay, over-by-over predictions & leaderboard, AI-moderated fan chat, non-blocking AI commentary, and strictly grounded "Ask the match" Q&A.
+Real-time T20 cricket match centre with AI-powered commentary highlights, grounded Q&A, live predictions, moderated fan chat, and broadcast-style visual analytics.
 
-## Quick Start (Local)
+- **Live App:** https://krikbuzz-live-production-3bb60153.up.railway.app
+- **Repository:** https://github.com/yogesh-8740/Krikbuzz-Live
 
-```bash
-npm install
-cp .env.example .env
-# Optional: add GEMINI_API_KEY (or GROQ_API_KEY / OPENROUTER_API_KEY) in .env
-npm start
-```
-
-Open **http://localhost:3000** in your browser.
-If `DATABASE_URL` and `REDIS_URL` are omitted locally, Krikbuzz Live automatically runs with atomic JSON file persistence (`./data/store.json`) and in-memory Pub/Sub so you can test in seconds.
-
-### Multi-Instance Production Stack (PostgreSQL + Redis + 2 API Instances + Nginx)
-
-```bash
-docker compose up --build
-```
-
-Open **http://localhost:8080** — Nginx load-balances HTTP and `/ws` across `api-1` and `api-2`, with Redis Pub/Sub fanning out every ball, commentary update, chat message, and leaderboard change across both instances (`G1`).
-
-## Test Logins (Seeded Automatically)
-
+## Demo Accounts
 | Role | Email | Password |
-| :--- | :--- | :--- |
-| **Admin** | `admin@krikbuzz.live` | `AdminPass123!` |
-| **Fan** | `fan@krikbuzz.live` | `FanPass123!` |
+|------|-------|----------|
+| Fan | `fan@krikbuzz.live` | `FanPass123!` |
+| Admin | `admin@krikbuzz.live` | `AdminPass123!` |
 
-You can also create new fan accounts via the UI or `POST /api/auth/signup` (server always assigns `role: "fan"`).
+## Key Features
+- **Live Ball-by-Ball Feed & Replay:** Native WebSocket stream at `/ws?matchId=<id>&since=<seq>` backed by Redis Pub/Sub and a Redis Sorted-Set replay cache (500 balls/match) with PostgreSQL persistence. Verified at **306 ms max latency** across 50 concurrent clients.
+- **Auth & Roles:** JWT Bearer authentication (`POST /api/auth/signup`, `POST /api/auth/login`) with server-enforced `fan` and `admin` roles (`POST /api/matches/:id/simulate` is admin-only).
+- **Predictions & Leaderboard:** Over-run bucket predictions (`0-5`, `6-10`, `11+`), locked once the over starts, one prediction per fan per over, scored `10` exact / `3` adjacent.
+- **Moderated Fan Chat:** Rate-limited to `5 messages / 10s` (HTTP `429`) with AI toxicity moderation (HTTP `422`). Moderation executes before rate-limit quota consumption so rejected messages do not penalize clean quotas.
+- **Grounded "Ask the Match" AI:** `POST /api/matches/:id/ask` answers strictly from deterministic scorecard facts computed from stored balls and refuses unrecorded stats.
+- **Broadcast Dashboard & Analytics:** Full collapsible scorecard, Win Probability meter, SVG Manhattan (runs-per-over) chart, SVG cumulative Run Progression Worm, Over-by-Over summary strip, floating crowd reactions, inline SVG team flags, jersey-colored player initials avatars, and a 60-30-10 design system with a live 4-accent switcher (`Electric Blue`, `Champagne Gold`, `Emerald Teal`, `Warm Coral`).
+- **PWA & Bonus Features:** Offline-capable service worker (`sw.js` with cache-busting), VAPID Web Push wicket notifications (verified live in Chrome), and `/api/metrics` observability endpoint.
 
-## Running Tests
-
-```bash
-# Unit tests (scorecard math, legal balls, predictions, rate limit, moderation, grounding)
-npm run test:unit
-
-# Full API contract + 50 concurrent WebSocket clients (<1s latency + reconnect replay)
-BASE_URL=http://localhost:3000 npm run test:contract
-```
-
-## Feature Status
-
-| Requirement | Status | Implementation Notes |
-| :--- | :--- | :--- |
-| **M1** Auth & server-side roles | Done | JWT Bearer auth, `bcryptjs` hashing, `requireAdmin` on `POST /api/matches/:id/simulate`. |
-| **M2** Live feed & scorecard | Done | Sequenced balls (`UNIQUE(match_id, seq)`), legal-ball overs, run rate, always-live `demo` simulator every 2.8s looping forever. |
-| **M3** Realtime & reconnect replay | Done | Native `ws` at `/ws?matchId=<id>&since=<seq>` with race-free buffer + DB replay + dedupe. |
-| **M4** Predictions & leaderboard | Done | Buckets `0-5`, `6-10`, `11+`; server-side over lock; unique constraint per fan/over; 10/3/0 scoring on over end. |
-| **M5** Fan chat, rate limit & AI moderation | Done | Realtime WS chat, 5 msgs / 10s Redis sliding-window rate limit (HTTP 429), AI moderation blocking abuse (HTTP 422). |
-| **M6** Grounded AI features | Done | Async non-blocking 1-line commentary from ball JSON only; "Ask the match" strictly grounded in DB Fact Sheet with refusal guardrails. |
-| **M7** Product quality & A11y | Done | Mobile-first responsive UI, loading/empty/error states, ARIA live regions, skip link, keyboard focus rings. |
-| **G1** 2-instance WS scaling | Done | Redis Pub/Sub (`src/services/pubsub.js`) + `docker-compose.yml` (`api-1`, `api-2`, `nginx`). |
-| **G2** AI innings summary | Done | Generates 3 grounded highlights on innings completion and broadcasts over WS. |
-| **Bonus** PWA offline scorecard | Done | `manifest.json`, `sw.js` app-shell cache, and `localStorage` scorecard snapshot with offline banner. |
-| **Bonus** Voice "Ask the match" | Done | Browser Web Speech API (`SpeechRecognition`) mic input in the Ask AI tab. |
-| **Bonus** Wicket push notifications | Done | Web Push (`web-push` + VAPID keys + `sw.js` push handler) triggered on wickets. |
-
-## Required API & WebSocket Contract
-
-- `GET /api/health` → `{ "status": "ok" }`
-- `POST /api/auth/signup` `{ email, password, name }` → `{ "token": "...", "user": {...} }`
-- `POST /api/auth/login` `{ email, password }` → `{ "token": "...", "user": {...} }`
+## API Contract
+- `GET /api/health` -> `{ "status": "ok" }`
+- `GET /api/metrics` -> uptime, memory, active WS clients, instance metrics
+- `POST /api/auth/signup` / `POST /api/auth/login` -> `{ "token", "user" }`
 - `GET /api/matches`
-- `GET /api/matches/:id/balls?since=<seq>` → `{ "balls": [...] }`
-- `WebSocket /ws?matchId=<id>&since=<seq>` → JSON messages `{ "type": "ball", "seq": <int>, ... }`
+- `GET /api/matches/:id/balls?since=<seq>` -> `{ "balls": [...] }`
+- `GET /api/matches/:id/scorecard` -> computed scorecard, over summaries, batting/bowling cards
+- `WS /ws?matchId=<id>&since=<seq>` -> JSON `{ "type": "ball", "seq": <int>, ... }`
 - `POST /api/matches/:id/predictions` `{ innings, over, bucket }`
 - `GET /api/matches/:id/leaderboard`
 - `POST /api/matches/:id/chat` `{ text }`
-- `POST /api/matches/:id/ask` `{ question }` → `{ "answer": "..." }`
-- `POST /api/matches/:id/simulate` (Admin only)
+- `POST /api/matches/:id/ask` `{ question }` -> `{ "answer": "..." }`
+- `POST /api/matches/:id/simulate` (admin only)
+
+## Local Setup
+1. Install dependencies: `npm install`
+2. Copy `.env.example` to `.env` and fill in your values (leave `DATABASE_URL` and `REDIS_URL` blank locally to use the in-memory/file fallback store).
+3. Start server: `npm start`
+4. Run unit tests: `npm test`
+5. Run 50-client contract & load test against a live URL:
+
+    $env:BASE_URL="https://krikbuzz-live-production-3bb60153.up.railway.app"
+    npm run test:contract
+
+## Environment Variables (`.env.example`)
+- `PORT` (default `8080`)
+- `NODE_ENV` (`production` on Railway)
+- `DATABASE_URL` (PostgreSQL connection string)
+- `REDIS_URL` (Redis connection string)
+- `JWT_SECRET` (random signing secret)
+- `GEMINI_API_KEY` (Google AI Studio API key)
+- `ENABLE_SIMULATOR` (`true` for always-live `demo` match)
+- `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` (Web Push wicket alerts)
+- `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `FAN_EMAIL` / `FAN_PASSWORD` (demo seed logins)
 
 ## AI Usage Log
-
-- **LLM Runtime Features:** Used Gemini 2.5 Flash (with Groq/OpenRouter compatibility and deterministic grounded fallbacks) for non-blocking ball commentary, chat abuse moderation (HTTP 422), grounded match Q&A, and 3-highlight innings summaries.
-- **Development Assistance:** Used AI assistance to scaffold boilerplate, verify edge cases in cricket legal-ball math and WebSocket reconnect race conditions, and draft automated contract/load tests. Every line of application logic, SQL schema, and test coverage was reviewed and validated.
+- AI coding assistance was used to scaffold Express/WS routes, Redis Pub/Sub wiring, edge-case unit tests, CSS 60-30-10 theming, and documentation.
+- Runtime AI (Gemini) powers innings highlights, chat moderation (`422` rejection), and grounded `Ask the Match` Q&A strictly constrained to the computed deterministic fact sheet.
+- All outputs were manually reviewed, tested locally (`npm test`, `npm run test:contract`), debugged against live Railway logs, and verified in Chrome/Incognito.
